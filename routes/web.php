@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\ContactController; // コントローラーの読み込みを追加
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -13,6 +13,5 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
+//トップページはContactControllerのindexメソッドに繋ぐ
+Route::get('/', [ContactController::class, 'index'])->name('contact.index');
