@@ -33,3 +33,9 @@ Route::middleware(['auth'])->group(function () {
 
 //トップページはContactControllerのindexメソッドに繋ぐ
 Route::get('/', [ContactController::class, 'index'])->name('contact.index');
+
+// 💡 追記：確認画面に進むときのルート（POST）
+Route::post('/contacts/confirm', [ContactController::class, 'confirm'])->name('contact.confirm');
+
+// 💡 追記：確認画面から実際に送信（完了画面へ）するときのルート（POST）
+Route::post('/contacts', [ContactController::class, 'store'])->name('contact.store');
