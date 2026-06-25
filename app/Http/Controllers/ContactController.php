@@ -24,28 +24,31 @@ class ContactController extends Controller
      */
     public function confirm(Request $request)
     {
-        // 1. 💡 ここで入力チェック（バリデーション）を行います
+        // 💡 仕様書と100%一致するようにバリデーションルールを修正・追加
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'gender' => 'required|in:1,2,3', // 👈 性別を選択必須（1=男性, 2=女性, 3=その他）に！
+            'gender' => 'required|in:1,2,3',
             'email' => 'required|email|max:255',
-            'tel' => 'required|string|max:255',
+            'tel' => 'required|string|regex:/^[0-9]{10,11}$/', // 💡 修正：正規表現を追加
             'address' => 'required|string|max:255',
             'building' => 'nullable|string|max:255',
             'category_id' => 'required|exists:categories,id',
-            'detail' => 'required|string',
+            'detail' => 'required|string|max:120', // 💡 修正：max:120 を追加
+            'tag_ids' => 'nullable|array', // 💡 追記：タグ配列のチェック
+            'tag_ids.*' => 'integer|exists:tags,id', // 💡 追記：タグID単体のチェック
         ], [
-            // 💡 未入力のときに表示する日本語メッセージ
-            'gender.required' => '性別を選択してください。',
-            'first_name.required' => '姓を入力してください。',
-            'last_name.required' => '名を入力してください。',
-            'email.required' => 'メールアドレスを入力してください。',
-            'email.email' => 'メールアドレスの形式が正しくありません。',
-            'tel.required' => '電話番号を入力してください。',
-            'address.required' => '住所を入力してください。',
-            'category_id.required' => 'お問い合わせの種類を選択してください。',
-            'detail.required' => 'お問い合わせ内容を入力してください。',
+            // 💡 仕様書の「エラーメッセージ: a〜j」の文言へ1言1句、完全一致させます
+            'first_name.required' => '姓を入力してください',
+            'last_name.required' => '名を入力してください',
+            'gender.required' => '性別を選択してください',
+            'email.required' => 'メールアドレスを入力してください',
+            'email.email' => 'メールアドレスはメール形式で入力してください', // 💡 修正
+            'tel.required' => '電話番号を入力してください',
+            'address.required' => '住所を入力してください',
+            'category_id.required' => 'お問い合わせの種類を選択してください',
+            'detail.required' => 'お問い合わせ内容を入力してください',
+            'detail.max' => 'お問い合わせ内容は120文字以内で入力してください', // 💡 修正
         ]);
 
         // 2. 選択されたカテゴリIDから、カテゴリの情報をデータベースから1件取得

@@ -15,6 +15,14 @@ class ContactController extends Controller
      */
     public function index(Request $request)
     {
+        // 💡 追記：仕様書に基づいた検索フィルターのバリデーション
+        $request->validate([
+            'keyword' => 'nullable|string|max:255',
+            'gender' => 'nullable|integer|in:0,1,2,3', // 💡 全選択(0)を含むin制約
+            'category_id' => 'nullable|integer|exists:categories,id',
+            'date' => 'nullable|date',
+        ]);
+
         $categories = Category::all();
         $tags = Tag::all(); // 👈 💡 追記：ビューに渡すためにタグ全件を取得
 

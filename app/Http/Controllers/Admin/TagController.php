@@ -14,7 +14,8 @@ class TagController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:tags,name',
+            // 💡 修正：max:255 から max:50 に変更して仕様書（varchar(50)）と合わせます
+            'name' => 'required|string|max:50|unique:tags,name',
         ], [
             'name.required' => 'タグ名を入力してください。',
             'name.unique' => 'そのタグ名は既に登録されています。',
@@ -44,8 +45,8 @@ class TagController extends Controller
         $tag = Tag::findOrFail($id);
 
         $request->validate([
-            // 自分自身のIDを除外して重複チェック（unique）をかけます
-            'name' => 'required|string|max:255|unique:tags,name,' . $tag->id,
+            // 💡 修正：ここも max:255 から max:50 に変更します
+            'name' => 'required|string|max:50|unique:tags,name,' . $tag->id,
         ], [
             'name.required' => 'タグ名を入力してください。',
             'name.unique' => 'そのタグ名は既に登録されています。',

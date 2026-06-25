@@ -23,8 +23,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin', [AdminContactController::class, 'index'])->name('admin.index');
     // 💡 追記：CSVエクスポート用のルート（404対策）
 
-    // 💡 あとで着手するときに「//」を消せば一瞬で復活できます！
-    // Route::get('/contacts/export', [AdminContactController::class, 'export'])->name('admin.contacts.export');
+    // 💡 応用要件：あとで着手するときに以下のコメントアウトを解除して実装します
+// Route::get('/contacts/export', [ContactController::class, 'export'])->name('admin.contacts.export');
 
     // 💡 追記：詳細表示と削除のルート
     Route::get('/admin/contacts/{id}', [AdminContactController::class, 'show'])->name('admin.show');
