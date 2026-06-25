@@ -34,6 +34,10 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
+        // 💡 追記：新規登録画面（/register）にアクセスしたとき、用意されているビューを開く
+        Fortify::registerView(function () {
+            return view('auth.register'); // 👈 ここを確定させます
+        });
         // 💡 追記：ログイン画面にアクセスした時、どのViewを表示するかを指定する
         Fortify::loginView(function () {
             return view('auth.login'); // 👈 すでにある、あるいはこれから作るログイン画面のView名（例: resources/views/auth/login.blade.php）
