@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Tag; //インポートを忘れずに
+use App\Models\Tag;
+use Illuminate\Database\Seeder; // インポートを忘れずに
 
 class TagSeeder extends Seeder
 {

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Category;
+use App\Models\Contact;
 use App\Models\Tag;
-use App\Models\Contact; // 👈 忘れずにインポート
+use Illuminate\Http\Request; // 👈 忘れずにインポート
 
 class ContactController extends Controller
 {
@@ -16,6 +16,7 @@ class ContactController extends Controller
     {
         $categories = Category::all();
         $tags = Tag::all();
+
         return view('contact.index', compact('categories', 'tags'));
     }
 
@@ -90,7 +91,16 @@ class ContactController extends Controller
             $contact->tags()->sync($request->input('tag_ids'));
         }
 
-        // 3. 完了画面（サンクスページ）を表示
+        // 💡 修正：ビューを直接返すのではなく、サンクスページのURLへリダイレクト（302）させます！
+        return redirect('/thanks');
+    }
+
+    /**
+     * 💡 追記：サンクスページ（完了画面）の表示
+     */
+    public function thanks()
+    {
+        // URLが「/thanks」の状態でこのビューが綺麗に表示されます
         return view('contact.thanks');
     }
 }

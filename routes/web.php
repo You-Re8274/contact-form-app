@@ -1,9 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ContactController; // コントローラーの読み込みを追加
-use App\Http\Controllers\Admin\ContactController as AdminContactController; //コントローラーのインポート
-use App\Http\Controllers\Admin\TagController as AdminTagController; // 👈 追記
+use App\Http\Controllers\Admin\ContactController as AdminContactController;
+use App\Http\Controllers\Admin\TagController as AdminTagController; // コントローラーの読み込みを追加
+use App\Http\Controllers\ContactController; // コントローラーのインポート
+use Illuminate\Support\Facades\Route; // 👈 追記
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -15,7 +16,6 @@ use App\Http\Controllers\Admin\TagController as AdminTagController; // 👈 追�
 |
 */
 
-
 // ログインしている人（auth）だけがアクセスできるグループを作る
 Route::middleware(['auth'])->group(function () {
 
@@ -24,7 +24,7 @@ Route::middleware(['auth'])->group(function () {
     // 💡 追記：CSVエクスポート用のルート（404対策）
 
     // 💡 応用要件：あとで着手するときに以下のコメントアウトを解除して実装します
-// Route::get('/contacts/export', [ContactController::class, 'export'])->name('admin.contacts.export');
+    // Route::get('/contacts/export', [ContactController::class, 'export'])->name('admin.contacts.export');
 
     // 💡 追記：詳細表示と削除のルート
     Route::get('/admin/contacts/{id}', [AdminContactController::class, 'show'])->name('admin.show');
@@ -37,7 +37,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/admin/tags/{id}', [AdminTagController::class, 'destroy'])->name('admin.tags.destroy');
 });
 
-//トップページはContactControllerのindexメソッドに繋ぐ
+// トップページはContactControllerのindexメソッドに繋ぐ
 Route::get('/', [ContactController::class, 'index'])->name('contact.index');
 
 // 💡 追記：確認画面に進むときのルート（POST）
@@ -45,3 +45,5 @@ Route::post('/contacts/confirm', [ContactController::class, 'confirm'])->name('c
 
 // 💡 追記：確認画面から実際に送信（完了画面へ）するときのルート（POST）
 Route::post('/contacts', [ContactController::class, 'store'])->name('contact.store');
+// 一番下に追加
+Route::get('/thanks', [ContactController::class, 'thanks'])->name('contact.thanks');

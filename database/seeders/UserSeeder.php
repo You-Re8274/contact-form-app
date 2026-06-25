@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash; //パスワードのハッシュ化に必要
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash; // パスワードのハッシュ化に必要
 
 class UserSeeder extends Seeder
 {

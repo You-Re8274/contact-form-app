@@ -46,7 +46,7 @@ class TagController extends Controller
 
         $request->validate([
             // 💡 修正：ここも max:255 から max:50 に変更します
-            'name' => 'required|string|max:50|unique:tags,name,' . $tag->id,
+            'name' => 'required|string|max:50|unique:tags,name,'.$tag->id,
         ], [
             'name.required' => 'タグ名を入力してください。',
             'name.unique' => 'そのタグ名は既に登録されています。',
