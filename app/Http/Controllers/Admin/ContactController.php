@@ -51,13 +51,16 @@ class ContactController extends Controller
     /**
      * 💡 追記要件：お問い合わせ詳細表示
      */
+    /**
+     * 💡 修正：お問い合わせ詳細表示（詳細画面用ビューを返す）
+     */
     public function show($id)
     {
+        // カテゴリとタグの情報も一緒にデータベースから取得
         $contact = Contact::with(['category', 'tags'])->findOrFail($id);
 
-        // 🌟 本来は詳細用のビュー（モーダルや別画面）を返しますが、
-        // まずはデータが正しく引けるか、JSONや簡易表示で確認できるようにしておきます
-        return response()->json($contact);
+        // 💡 変更：JSONではなく、管理画面用の詳細ビューファイルを返します
+        return view('admin.show', compact('contact'));
     }
 
     /**

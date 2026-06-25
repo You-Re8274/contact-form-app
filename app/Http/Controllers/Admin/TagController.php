@@ -26,13 +26,34 @@ class TagController extends Controller
     }
 
     /**
-     * タグの編集画面（※簡易的にデータを返す、または編集用ビューがあればそちらへ）
+     * 💡 修正：タグの編集画面を表示
      */
     public function edit($id)
     {
         $tag = Tag::findOrFail($id);
-        // 🌟 編集用ビューが用意されていない場合は、一旦JSONでデータ確認できるようにします
-        return response()->json($tag);
+
+        // 💡 変更：JSONではなく、タグ編集用のビューファイルを返します
+        return view('admin.tags.edit', compact('tag'));
+    }
+
+    /**
+     * 💡 追記：タグの更新処理
+     */
+    public function update(Request $request, $id)
+    {
+        $tag = Tag::findOrFail($id);
+
+        $request->validate([
+            // 自分自身のIDを除外して重複チェック（unique）をかけます
+            'name' => 'required|string|max:255|unique:tags,name,' . $tag->id,
+        ], [
+            'name.required' => 'タグ名を入力してください。',
+            'name.unique' => 'そのタグ名は既に登録されています。',
+        ]);
+
+        $tag->update(['name' => $request->name]);
+
+        return redirect()->route('admin.index')->with('success', 'タグを更新しました。');
     }
 
     /**
