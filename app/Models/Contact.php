@@ -17,7 +17,7 @@ class Contact extends Model
         'email',
         'tel',
         'address',
-        'building_name',
+        'building', // 💡 building_name から building に修正
         'category_id',
         'detail',
     ];
