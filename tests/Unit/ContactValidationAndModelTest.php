@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Models\Category;
 use App\Models\Contact;
 use App\Models\Tag;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
@@ -141,5 +142,27 @@ class ContactValidationAndModelTest extends TestCase
 
         $contact->tags()->attach($tag->id);
         $this->assertTrue($tag->contacts->contains($contact));
+    }
+
+    /**
+     * 応用要件：CSVエクスポートのバリデーションテスト
+     */
+    public function test_csv_export_validation_filters()
+    {
+        // 1. 管理者としてログイン状態を作る
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        // 2. 不正な性別値(99)を送信した場合、バリデーションエラーになることを検証
+        $response1 = $this->get('/contacts/export?gender=99');
+        $response1->assertSessionHasErrors(['gender']);
+
+        // 3. 存在しないカテゴリID(999)を送信した場合、バリデーションエラーになることを検証
+        $response2 = $this->get('/contacts/export?category_id=999');
+        $response2->assertSessionHasErrors(['category_id']);
+
+        // 4. 正しい条件ならエラーが出ず、200(CSVストリーム)が返ることを検証
+        $response3 = $this->get('/contacts/export?gender=1');
+        $response3->assertStatus(200);
     }
 }
