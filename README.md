@@ -37,7 +37,7 @@
 ### 🔑 管理者向け機能（要ログイン認証）
 
 - [x] **管理画面トップ・お問い合わせ一覧・検索・ページネーション (`/admin`)**
-    - 検索条件：氏名、性別、お問い合わせ種類、希望日
+    - 検索条件：氏名、性別、カテゴリ、日付
 - [x] **お問い合わせ詳細表示・ポップアップ (`/admin/contacts/{id}`)**
 - [x] **お問い合わせデータ削除 (`DELETE /admin/contacts/{id}`)**
 - [x] **CSVエクスポート機能（検索フィルタ連動・無指定時新着順） (`/contacts/export`)**
@@ -65,58 +65,57 @@
 
 ```mermaid
 erDiagram
-  users ||--o{ contacts : "1対多（ユーザー毎の問い合わせ）"
-  categories ||--o{ contacts : "1対多（カテゴリ分類）"
-  tags ||--o{ contact_tag : "多対多（タグマスタ側）"
-  contacts ||--o{ contact_tag : "多対多（お問い合わせ側）"
+    categories ||--o{ contacts : "1対多（カテゴリ分類 / ON DELETE CASCADE）"
+    tags ||--o{ contact_tag : "多対多（タグマスタ側 / ON DELETE CASCADE）"
+    contacts ||--o{ contact_tag : "多対多（お問い合わせ側 / ON DELETE CASCADE）"
 
-  users {
-    bigint_unsigned id PK
-    varchar_255 name
-    varchar_255 email UK
-    timestamp email_verified_at "NULL可"
-    varchar_255 password
-    varchar_100 remember_token "NULL可"
-    timestamp created_at
-    timestamp updated_at
-  }
+    users {
+        bigint_unsigned id PK
+        varchar_255 name
+        varchar_255 email UK
+        timestamp email_verified_at "NULL可"
+        varchar_255 password
+        varchar_100 remember_token "NULL可"
+        timestamp created_at
+        timestamp updated_at
+    }
 
-  categories {
-    bigint_unsigned id PK
-    varchar_255 content
-    timestamp created_at
-    timestamp updated_at
-  }
+    categories {
+        bigint_unsigned id PK
+        varchar_255 content
+        timestamp created_at
+        timestamp updated_at
+    }
 
-  contacts {
-    bigint_unsigned id PK
-    bigint_unsigned category_id FK
-    varchar_255 first_name
-    varchar_255 last_name
-    tinyint gender "1:男性, 2:女性, 3:その他"
-    varchar_255 email
-    varchar_11 tel "10〜11桁ハイフンなし"
-    varchar_255 address
-    varchar_255 building "NULL可"
-    varchar_120 detail
-    timestamp created_at
-    timestamp updated_at
-  }
+    contacts {
+        bigint_unsigned id PK
+        bigint_unsigned category_id FK
+        varchar_255 first_name
+        varchar_255 last_name
+        tinyint gender "1:男性, 2:女性, 3:その他"
+        varchar_255 email
+        varchar_11 tel "10〜11桁ハイフンなし"
+        varchar_255 address
+        varchar_255 building "NULL可"
+        varchar_120 detail
+        timestamp created_at
+        timestamp updated_at
+    }
 
-  tags {
-    bigint_unsigned id PK
-    varchar_50 name UK
-    timestamp created_at
-    timestamp updated_at
-  }
+    tags {
+        bigint_unsigned id PK
+        varchar_50 name UK
+        timestamp created_at
+        timestamp updated_at
+    }
 
-  contact_tag {
-    bigint_unsigned id PK
-    bigint_unsigned contact_id FK
-    bigint_unsigned tag_id FK
-    timestamp created_at
-    timestamp updated_at
-  }
+    contact_tag {
+        bigint_unsigned id PK
+        bigint_unsigned contact_id FK "UK(contact_id, tag_id)"
+        bigint_unsigned tag_id FK "UK(contact_id, tag_id)"
+        timestamp created_at
+        timestamp updated_at
+    }
 ```
 
 ---
@@ -124,13 +123,13 @@ erDiagram
 ## APIエンドポイント一覧
 
 ```text
-# [METHOD] [PATH]                  [SUMMARY]                                    [AUTH]
+# [METHOD] [PATH]                     [SUMMARY]                                    [AUTH]
 =======================================================================================
-GET        /api/v1/contacts        お問い合わせデータ一覧取得 (検索/Paginator対応)   不要
-GET        /api/v1/contacts/{id}   指定したお問い合わせデータの詳細取得             不要
-POST       /api/v1/contacts        お問い合わせデータの新規作成 (タグ保存連動)      不要
-PUT        /api/v1/contacts/{id}   指定したお問い合わせデータの更新                 不要
-DELETE     /api/v1/contacts/{id}   指定したお問い合わせデータの削除                 不要
+GET        /api/v1/contacts           お問い合わせデータ一覧取得 (検索/Paginator対応)   不要
+GET        /api/v1/contacts/{contact} 指定したお問い合わせデータの詳細取得             不要
+POST       /api/v1/contacts           お問い合わせデータの新規作成 (タグ保存連動)       不要
+PUT        /api/v1/contacts/{contact} 指定したお問い合わせデータの更新                 不要
+DELETE     /api/v1/contacts/{contact} 指定したお問い合わせデータの削除                 不要
 =======================================================================================
 ```
 
@@ -141,7 +140,7 @@ DELETE     /api/v1/contacts/{id}   指定したお問い合わせデータの削
 - Infrastructure: Laravel Sail (Docker 環境) / Nginx
 - Database : MySQL 8.0
 - Frontend : Vite, Tailwind CSS ^3.4.0
-- Testing : PHPUnit / Pest
+- Testing : PHPUnit
 - Code Quality : Laravel Pint (PSR-12規約準拠)
 
 ---
@@ -171,7 +170,7 @@ docker run --rm \
  -u "$(id -u):$(id -g)" \
  -v $(pwd):/var/www/html \
  -w /var/www/html \
- laravelsail/php83-composer:latest \
+ laravelsail/php82-composer:latest \
  composer install
 
 # Sail環境の起動（バックグラウンド実行）
@@ -205,7 +204,7 @@ docker run --rm \
 ### コード規約・整形テスト (Laravel Pint)
 
 ```bash
-./vendor/bin/sail bin pint --test
+./vendor/bin/sail pint --test
 ```
 
 - ※実行結果として「No fixable issues were found」が返り、規約に完全準拠していることを確認済みです。

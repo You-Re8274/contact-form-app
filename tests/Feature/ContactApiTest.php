@@ -33,10 +33,10 @@ class ContactApiTest extends TestCase
             'category_id' => $this->category->id,
         ]);
 
-        $response = $this->getJson('/api/contacts');
+        $response = $this->getJson('/api/v1/contacts');
 
         $response->assertStatus(200)
-            ->assertJsonCount(3);
+            ->assertJsonCount(3, 'data'); // 💡 第2引数に 'data' を指定して、データの中身をカウントさせる
     }
 
     /**
@@ -57,7 +57,7 @@ class ContactApiTest extends TestCase
         ];
 
         // 認証なし（公開API）でPOST送信して201が返ることを検証
-        $response = $this->postJson('/api/contacts', $data);
+        $response = $this->postJson('/api/v1/contacts', $data);
 
         $response->assertStatus(201)
             ->assertJsonPath('message', 'Contact created successfully');
@@ -67,14 +67,14 @@ class ContactApiTest extends TestCase
     }
 
     /**
-     * API: バリデーションエラー時の検証 (POST /api/contacts)
+     * API: バリデーションエラー時の検証 (POST /api/v1/contacts)
      */
     public function test_api_store_validation_fails()
     {
         // 必須項目を空にした不正なデータ
         $invalidData = ['first_name' => ''];
 
-        $response = $this->postJson('/api/contacts', $invalidData);
+        $response = $this->postJson('/api/v1/contacts', $invalidData);
 
         // APIなのでリダイレクトせず、422エラーとJSONエラーメッセージが返ることを検証
         $response->assertStatus(422)
@@ -90,7 +90,7 @@ class ContactApiTest extends TestCase
             'category_id' => $this->category->id,
         ]);
 
-        $response = $this->getJson("/api/contacts/{$contact->id}");
+        $response = $this->getJson("/api/v1/contacts/{$contact->id}");
 
         $response->assertStatus(200)
             ->assertJsonPath('id', $contact->id);
@@ -110,7 +110,7 @@ class ContactApiTest extends TestCase
             'first_name' => '変更後',
         ];
 
-        $response = $this->putJson("/api/contacts/{$contact->id}", $updateData);
+        $response = $this->putJson("/api/v1/contacts/{$contact->id}", $updateData);
 
         $response->assertStatus(200)
             ->assertJsonPath('data.first_name', '変更後');
@@ -130,7 +130,7 @@ class ContactApiTest extends TestCase
             'category_id' => $this->category->id,
         ]);
 
-        $response = $this->deleteJson("/api/contacts/{$contact->id}");
+        $response = $this->deleteJson("/api/v1/contacts/{$contact->id}");
 
         $response->assertStatus(200)
             ->assertJsonPath('message', 'Contact deleted successfully');

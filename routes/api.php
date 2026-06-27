@@ -9,5 +9,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// 💡 認証不要（Sanctumなし）の公開APIとして、CRUDの全5ルートを一括定義します
-Route::apiResource('contacts', ApiContactController::class);
+// 💡 プレフィックスに 'v1' を指定してグループ化します
+Route::prefix('v1')->group(function () {
+    // これにより URL が /api/v1/contacts になります
+    Route::apiResource('contacts', ApiContactController::class);
+});
