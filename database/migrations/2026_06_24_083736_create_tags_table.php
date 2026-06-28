@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
+            $table->string('name', 50)->unique(); // 最大50文字 ＋ 重複不可の設定
             $table->timestamps();
         });
     }

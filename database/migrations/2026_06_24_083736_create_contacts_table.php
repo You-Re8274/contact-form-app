@@ -13,6 +13,20 @@ return new class extends Migration
     {
         Schema::create('contacts', function (Blueprint $table) {
             $table->id();
+            $table->string('last_name');
+            $table->string('first_name');
+            $table->tinyInteger('gender');
+            $table->string('email');
+            $table->string('tel', 11);
+            $table->string('address');
+
+            // 💡 修正：building_name から building に変更します
+            $table->string('building')->nullable();
+
+            $table->string('detail', 120);
+
+            // 外部キー制約：categories テーブルの id と紐付ける
+            $table->foreignId('category_id')->constrained()->onDelete('cascade');
             $table->timestamps();
         });
     }
